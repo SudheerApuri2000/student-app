@@ -95,15 +95,25 @@ public class StudentController {
             @RequestParam(name = "page", defaultValue = "1") int page,
             @RequestParam(name = "size", defaultValue = "10") int size) {
 
-        Page<Student> studentPage = studentService.getStudents(page, size);
+        if (page < 1 || size < 1) {
+            String message = page < 1
+                    ? "Page must be greater than or equal to 1"
+                    : "Size must be greater than 0";
+            ApiResponse<PaginationResponse<StudentResponse>> errorResponse = new ApiResponse<>(
+                    HttpStatus.BAD_REQUEST.value(),
+                    message,
+                    null);
+            return ResponseEntity.badRequest().body(errorResponse);
+        }
+
+        Page<Student> studentPage = studentService.getStudents(page - 1, size);
         List<StudentResponse> students = studentPage.getContent()
                 .stream()
                 .map(student -> new StudentResponse(student.getId(), student.getName(), student.getEmail()))
                 .toList();
-                System.out.println(students);
         PaginationResponse<StudentResponse> pagination = new PaginationResponse<>(
                 students,
-                studentPage.getNumber(),
+                page,
                 studentPage.getSize(),
                 studentPage.getTotalElements(),
                 studentPage.getTotalPages(),
