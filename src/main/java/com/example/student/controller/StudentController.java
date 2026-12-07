@@ -92,14 +92,15 @@ public class StudentController {
 
     @GetMapping
     public ResponseEntity<ApiResponse<PaginationResponse<StudentResponse>>> getAllStudents(
-            @RequestParam(defaultValue = "0") int page,
-            @RequestParam(defaultValue = "10") int size) {
+            @RequestParam(name = "page", defaultValue = "1") int page,
+            @RequestParam(name = "size", defaultValue = "10") int size) {
 
         Page<Student> studentPage = studentService.getStudents(page, size);
         List<StudentResponse> students = studentPage.getContent()
                 .stream()
                 .map(student -> new StudentResponse(student.getId(), student.getName(), student.getEmail()))
                 .toList();
+                System.out.println(students);
         PaginationResponse<StudentResponse> pagination = new PaginationResponse<>(
                 students,
                 studentPage.getNumber(),
